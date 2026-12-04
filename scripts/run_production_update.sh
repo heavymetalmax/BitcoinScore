@@ -69,16 +69,19 @@ python -m scraper.scraper
 
 # 7. Auxiliary tools
 python3 tools/generate_report.py || true
-python3 tools/generate_ics.py || true
 
-# 8. Export data/ -> web/
+# 8. Export data/ -> web/ (writes web/history/scores.json via sync_web_scores)
 python3 tools/export_web.py
 
-# 9. Commit changes in data/ and web/
+# 9. Generate the BRI calendar feed — reads web/history/scores.json for causal_btcbri,
+#    so it MUST run after the export, otherwise it falls back to the legacy score.
+python3 tools/generate_ics.py || true
+
+# 10. Commit changes in data/ and web/
 git add data/ web/
 git commit -m "chore: update data $(date +%Y-%m-%d)" 2>&1 || true
 
-# 10. Push to origin main with rebase retry
+# 11. Push to origin main with rebase retry
 if ! git push origin main 2>&1; then
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Push rejected — rebasing onto origin/main..."
     if git pull --rebase origin main 2>&1; then
@@ -90,7 +93,7 @@ if ! git push origin main 2>&1; then
     fi
 fi
 
-# 11. Cancel any fallback run that may have been triggered on GitHub Actions while scraper was running
+# 12. Cancel any fallback run that may have been triggered on GitHub Actions while scraper was running
 python3 tools/cancel_fallback.py || true
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Update completed and pushed successfully."

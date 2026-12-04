@@ -88,10 +88,6 @@ jobs:
         if: steps.freshness.outputs.fresh == 'false'
         run: python tools/drift_monitor.py || true
 
-      - name: Generate ICS calendar feed
-        if: steps.freshness.outputs.fresh == 'false'
-        run: python tools/generate_ics.py
-
       - name: Generate sparklines for VS History charts
         if: steps.freshness.outputs.fresh == 'false'
         run: python tools/generate_sparklines.py
@@ -103,6 +99,12 @@ jobs:
           [ -f data/data_exp.json ] && cp data/data_exp.json web/data_exp.json || true
           [ -f data/bucket_returns.json ] && cp data/bucket_returns.json web/bucket_returns.json || true
           python3 tools/sync_web_scores.py
+
+      # MUST run after sync_web_scores: the feed reads web/history/scores.json (causal_btcbri),
+      # otherwise it falls back to the retired legacy final_score.
+      - name: Generate ICS calendar feed
+        if: steps.freshness.outputs.fresh == 'false'
+        run: python tools/generate_ics.py
 
       - name: Commit and push data
         if: steps.freshness.outputs.fresh == 'false'

@@ -30,7 +30,9 @@ def load_history() -> list:
 def save_history(entries: list) -> None:
     os.makedirs(os.path.dirname(SCORES_HISTORY), exist_ok=True)
     with open(SCORES_HISTORY, 'w', encoding='utf-8') as f:
-        json.dump(entries, f, ensure_ascii=False, indent=2)
+        # Compact, like scraper/history_writer.py: pretty-printing this 7k-row file
+        # produced a 142k-line diff on every run.
+        json.dump(entries, f, ensure_ascii=False, separators=(',', ':'))
 
 
 def update_history(entries: list, data: dict) -> list:
@@ -108,6 +110,7 @@ def update_history(entries: list, data: dict) -> list:
         'pi_gap_pct':    pi_gap,
         'funding_rate':  _mval('funding_rate'),
         'v5b_score':     data.get('v5b_score'),
+        'causal_btcbri': data.get('causal_btcbri'),
         'market_regime': data.get('market_regime'),
     }
 
@@ -149,7 +152,36 @@ def fold(line: str) -> str:
     return '\r\n'.join(result)
 
 
-def generate_ics(entries: list) -> str:
+def load_display_scores() -> dict:
+    """Per-day BRI Score exactly as the website charts it.
+
+    Single source of truth on the site is `causal_btcbri` (v5.2 causal model);
+    `final_score` is the retired legacy index and must not leak into the feed.
+    web/history/scores.json is written by tools/sync_web_scores.py, which is the
+    same file index.html/classic.html read for their charts.
+    """
+    path = os.path.join(ROOT, 'web', 'history', 'scores.json')
+    scores = {}
+    if not os.path.exists(path):
+        return scores
+    try:
+        with open(path, encoding='utf-8') as f:
+            rows = json.load(f)
+    except Exception as e:
+        print(f'Warning: cannot read {path}: {e}')
+        return scores
+    for r in rows:
+        d = str(r.get('date') or '')[:10]
+        sc = r.get('causal_btcbri')
+        if sc is None:
+            sc = r.get('final_score')
+        if d and sc is not None:
+            scores[d] = sc
+    return scores
+
+
+def generate_ics(entries: list, display_scores: dict | None = None) -> str:
+    display_scores = display_scores or {}
     lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
@@ -166,7 +198,12 @@ def generate_ics(entries: list) -> str:
         date_str  = e['date'].replace('-', '')          # YYYYMMDD
         next_date = (datetime.date.fromisoformat(e['date']) + datetime.timedelta(days=1)).strftime('%Y%m%d')
 
-        final   = e.get('final_score')
+        # BRI Score = causal_btcbri (site single source of truth); legacy final_score only as fallback.
+        final = display_scores.get(e['date'])
+        if final is None:
+            final = e.get('causal_btcbri')
+        if final is None:
+            final = e.get('final_score')
         if final is None:
             continue
 
@@ -211,6 +248,7 @@ def patch_data_json(data: dict, entries: list) -> None:
         return {
             'date':          e['date'],
             'final_score':   e.get('final_score'),
+            'causal_btcbri': e.get('causal_btcbri'),
             'onchain_score': e.get('onchain_score'),
             'tech_score':    e.get('tech_score'),
         }
@@ -220,6 +258,7 @@ def patch_data_json(data: dict, entries: list) -> None:
 
     # Build full score_history from backfill + current scores (2018-present)
     score_map = {}
+    price_by_date = {}
 
     backfill_path = os.path.join(ROOT, 'data', 'history', 'backfill_scores.json')
     scores_path   = os.path.join(ROOT, 'data', 'history', 'scores.json')
@@ -302,14 +341,15 @@ def main():
     entries = update_history(entries, data)
     save_history(entries)
 
+    display_scores = load_display_scores()
     patch_data_json(data, entries)
 
-    ics_content = generate_ics(entries)
+    ics_content = generate_ics(entries, display_scores)
     os.makedirs(os.path.dirname(ICS_OUTPUT), exist_ok=True)
     with open(ICS_OUTPUT, 'w', encoding='utf-8', newline='') as f:
         f.write(ics_content)
 
-    print(f'Generated {ICS_OUTPUT} ({len(entries)} events)')
+    print(f'Generated {ICS_OUTPUT} ({len(entries)} events, {len(display_scores)} scored days)')
 
 
 if __name__ == '__main__':
