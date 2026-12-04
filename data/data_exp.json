@@ -1,98 +1,98 @@
 {
-  "timestamp": "2026-12-03T13:01:34Z",
-  "date": "2026-12-03",
-  "btc_price": 51472.49,
-  "btc_dominance": 56.46,
-  "fear_greed": 9.6,
+  "timestamp": "2026-12-04T12:52:35Z",
+  "date": "2026-12-04",
+  "btc_price": 52150.38,
+  "btc_dominance": 56.27,
+  "fear_greed": 9.1,
   "fear_greed_label": "CMC",
-  "nupl": 10.6341,
-  "mvrv_z_score": 0.2103,
-  "cvdd_ratio": 1.1523,
-  "rhodl_ratio": 601.7151,
-  "asopr": 0.9885857142857143,
+  "nupl": 2.1116,
+  "mvrv_z_score": 0.0379,
+  "cvdd_ratio": 1.0315,
+  "rhodl_ratio": 844.3367,
+  "asopr": 0.9851142857142857,
   "etf_flows": {
-    "value": 190.2,
-    "daily_flow": 190.2,
-    "total_cumulative": 51110.0,
-    "date": "2026-12-03"
+    "value": -715.6,
+    "daily_flow": -715.6,
+    "total_cumulative": 50390.0,
+    "date": "2026-12-04"
   },
   "m2": 8.31,
   "failed_live_fetches": [],
   "stale_metrics_count": 0,
   "metrics": {
     "nupl": {
-      "value": 10.6341,
+      "value": 2.1116,
       "source": "BMP",
-      "updated": "2026-12-03T13:00:19Z",
+      "updated": "2026-12-04T12:51:25Z",
       "is_fallback": false
     },
     "mvrv": {
-      "value": 0.2103,
+      "value": 0.0379,
       "source": "BMP",
-      "updated": "2026-12-03T13:00:29Z",
+      "updated": "2026-12-04T12:51:34Z",
       "is_fallback": false
     },
     "m2": {
       "value": 8.31,
       "source": "MacroMicro",
-      "updated": "2026-12-03T13:00:38Z",
+      "updated": "2026-12-04T12:51:39Z",
       "is_fallback": false,
       "series_id": "MACROMICRO_GLOBAL_M2",
       "observation_date": "2026-10-01",
       "is_us_fallback": false
     },
     "yield_curve": {
-      "value": 0.21,
+      "value": 0.22,
       "source": "FRED",
-      "updated": "2026-12-03T13:00:40Z",
+      "updated": "2026-12-04T12:51:43Z",
       "is_fallback": false,
       "series_id": "T10Y2Y",
-      "observation_date": "2026-12-02"
+      "observation_date": "2026-12-03"
     },
     "cvdd_ratio": {
-      "value": 1.1523,
+      "value": 1.0315,
       "source": "BMP",
-      "updated": "2026-12-03T13:00:51Z",
+      "updated": "2026-12-04T12:51:54Z",
       "is_fallback": false
     },
     "rhodl_ratio": {
-      "value": 601.7151,
+      "value": 844.3367,
       "source": "BMP",
-      "updated": "2026-12-03T13:01:01Z",
+      "updated": "2026-12-04T12:52:03Z",
       "is_fallback": false
     },
     "asopr": {
-      "value": 0.9885857142857143,
+      "value": 0.9851142857142857,
       "source": "BMP",
-      "updated": "2026-12-03T13:01:24Z",
+      "updated": "2026-12-04T12:52:24Z",
       "is_fallback": false
     },
     "etf_flows": {
       "value": {
-        "value": 190.2,
-        "daily_flow": 190.2,
-        "total_cumulative": 51110.0,
-        "date": "2026-12-03"
+        "value": -715.6,
+        "daily_flow": -715.6,
+        "total_cumulative": 50390.0,
+        "date": "2026-12-04"
       },
       "source": "Farside",
-      "updated": "2026-12-03T13:01:32Z",
+      "updated": "2026-12-04T12:52:32Z",
       "is_fallback": false
     },
     "dxy": {
       "value": 123.9881,
       "source": "FRED",
-      "updated": "2026-12-03T13:01:34Z",
+      "updated": "2026-12-04T12:52:35Z",
       "is_fallback": false,
       "series_id": "DTWEXBGS",
       "observation_date": "2026-11-27"
     },
     "fear_greed": {
-      "value": 9.6,
-      "latest": 10.0,
-      "avg_7d": 9.6,
+      "value": 9.1,
+      "latest": 7.0,
+      "avg_7d": 9.1,
       "label": "CMC",
       "source": "CMC",
-      "updated": "2026-12-03T13:01:34Z"
+      "updated": "2026-12-04T12:52:35Z"
     },
     "cipherb": {
       "value": {
@@ -108,11 +108,11 @@
         "fast_bullish_div": false,
         "double_bearish_div": false,
         "double_bullish_div": false,
-        "daily_score": 15.479259152916363,
+        "daily_score": 3.8736102168137214,
         "daily_bearish_div": false,
         "daily_bullish_div": false,
         "daily_fast_bearish_div": false,
-        "daily_fast_bullish_div": true,
+        "daily_fast_bullish_div": false,
         "daily_double_bearish_div": false,
         "daily_double_bullish_div": false,
         "weekly_pool": {
@@ -134,113 +134,113 @@
         }
       },
       "source": "Local",
-      "updated": "2026-12-03T13:01:35Z"
+      "updated": "2026-12-04T12:52:36Z"
     },
     "mayer_multiple": {
       "value": {
-        "value": 0.826,
-        "dma_200": 71307.2,
-        "dma_200_slope_30d": -2.53,
+        "value": 0.741,
+        "dma_200": 71184.0,
+        "dma_200_slope_30d": -2.7,
         "above_dma_200": false,
-        "wma_200": 67712.2,
-        "ma200w_ratio": 0.76,
+        "wma_200": 67733.9,
+        "ma200w_ratio": 0.77,
         "ma_regime": "DEEP_ACCUMULATION",
-        "current_price": 51472.5,
-        "score": 20
+        "current_price": 52150.4,
+        "score": 15
       },
       "source": "Kraken",
-      "updated": "2026-12-03T13:01:36Z"
+      "updated": "2026-12-04T12:52:36Z"
     },
     "funding_rate": {
       "value": {
-        "latest": -0.00517,
-        "avg_7d": 0.00428,
+        "latest": -0.00017,
+        "avg_7d": 0.00411,
         "score": 36,
         "periods": 21,
         "source": "Bybit+Binance"
       },
       "source": "Bybit+Binance",
-      "updated": "2026-12-03T13:01:36Z"
+      "updated": "2026-12-04T12:52:37Z"
     },
     "halving_cycle_day": {
-      "value": 958,
+      "value": 959,
       "source": "Local",
-      "updated": "2026-12-03T13:01:36Z"
+      "updated": "2026-12-04T12:52:37Z"
     },
     "pi_cycle": {
       "value": {
-        "ma111": 75884.0,
-        "ma350x2": 147811.0,
+        "ma111": 75792.0,
+        "ma350x2": 147624.0,
         "gap_pct": 48.66,
         "score": 51,
         "cross": false
       },
       "source": "Kraken",
-      "updated": "2026-12-03T13:01:37Z"
+      "updated": "2026-12-04T12:52:37Z"
     },
     "puell_multiple": {
-      "value": 0.8048,
+      "value": 0.6702,
       "source": "BMP",
-      "updated": "2026-12-03T13:01:37Z"
+      "updated": "2026-12-04T12:52:38Z"
     },
     "lth_supply_pct": {
-      "value": 15975602.0372,
+      "value": 15889667.7573,
       "source": "BMP",
-      "updated": "2026-12-03T13:01:45Z"
+      "updated": "2026-12-04T12:52:45Z"
     },
     "m2_mom": {
       "value": 8.31,
       "source": "MacroMicro",
-      "updated": "2026-12-03T13:01:45Z"
+      "updated": "2026-12-04T12:52:45Z"
     }
   },
   "m2_mom": 8.31,
   "m2_yoy": 8.31,
   "pi_gap_pct": 48.66,
-  "onchain_score": 24,
-  "tech_score": 18,
-  "final_score": 22,
+  "onchain_score": 20,
+  "tech_score": 15,
+  "final_score": 20,
   "adaptive_calibration": {
     "nupl": {
-      "fixed": 29,
-      "adaptive": 4,
-      "blended": 12,
+      "fixed": 23,
+      "adaptive": 3,
+      "blended": 9,
       "win_years": 4,
       "blend_w": 0.7
     },
     "mvrv": {
-      "fixed": 24,
-      "adaptive": 5,
-      "blended": 11,
+      "fixed": 19,
+      "adaptive": 3,
+      "blended": 8,
       "win_years": 4,
       "blend_w": 0.7
     },
     "cvdd_ratio": {
-      "fixed": 9,
-      "adaptive": 3,
-      "blended": 5,
+      "fixed": 2,
+      "adaptive": 0,
+      "blended": 1,
       "win_years": 4,
       "blend_w": 0.7
     },
     "mayer": {
-      "fixed": 20,
-      "adaptive": 10,
-      "blended": 13,
+      "fixed": 15,
+      "adaptive": 3,
+      "blended": 7,
       "win_years": 4,
       "blend_w": 0.7
     },
     "etf_flows": {
-      "fixed": 43,
-      "adaptive": 55,
-      "blended": 51,
+      "fixed": 10,
+      "adaptive": 15,
+      "blended": 14,
       "win_years": 4,
       "blend_w": 0.7
     }
   },
   "zone_forecast": {
     "buy": {
-      "price": 47945,
-      "pct": -6.9
+      "price": 52150,
+      "pct": 0.0
     },
     "sell": {
       "price": null,
@@ -248,40 +248,40 @@
     },
     "buy_threshold": 20,
     "sell_threshold": 80,
-    "realized_price": 45999,
-    "ref_price": 51472
+    "realized_price": 51049,
+    "ref_price": 52150
   },
   "v2_score": 28,
   "scoring_regime": "bottom",
   "tiz_score": 16,
   "tiz_days": 190,
-  "oc_coherence": 0.594,
-  "coh_factor": 0.838,
+  "oc_coherence": 0.219,
+  "coh_factor": 0.688,
   "pi_cross": false,
   "wave_resonance": {
-    "score": 25,
-    "coherence": 0.59,
-    "mean_osc": 0.075,
-    "std_osc": 0.118,
+    "score": 17,
+    "coherence": 0.728,
+    "mean_osc": 0.042,
+    "std_osc": 0.078,
     "oscillators": {
-      "nupl": 0.0028,
-      "mvrv": 0.0019,
-      "puell": 0.2947,
+      "nupl": 0.0,
+      "mvrv": 0.0,
+      "puell": 0.0834,
       "cvdd_ratio": 0.0,
-      "mayer": 0.1381,
+      "mayer": 0.1177,
       "pi_gap": 0.3038
     },
-    "date_used": "2026-12-02",
+    "date_used": "2026-12-03",
     "window_pts": 1079
   },
   "signal": {
-    "meta_score": 20,
+    "meta_score": 18,
     "zone": "bottom",
-    "conviction": 0.886,
+    "conviction": 0.89,
     "flag": "CONFIRMED_BOTTOM",
     "trust": {
-      "v3": 0.555,
-      "wr": 0.59
+      "v3": 0.588,
+      "wr": 0.728
     },
     "agreement": "confirmed",
     "tiz_maturity": 0.682,
@@ -292,28 +292,28 @@
     "bear_div": false,
     "bull_div": false
   },
-  "v3_score": 22,
-  "v3_onchain_score": 24,
-  "v3_tech_score": 18,
+  "v3_score": 20,
+  "v3_onchain_score": 20,
+  "v3_tech_score": 15,
   "v3_macro_score": 63,
   "v3_phase": "BOTTOM",
   "v3_w_bot": 1.0,
   "v3_w_neutral": 0.0,
   "v3_w_top": 0.0,
   "v3_utilities": {
-    "nupl": 0.3764045173833997,
-    "mvrv_z_score": 0.3764045173833997,
-    "rhodl_ratio": 0.6806505630923121,
+    "nupl": 0.37650216599494996,
+    "mvrv_z_score": 0.37650216599494996,
+    "rhodl_ratio": 0.6825204504738497,
     "cvdd_ratio": 1.0,
     "asopr": 0.1,
     "puell": 1.0,
-    "mayer_multiple": 0.18599686657584266,
-    "fear_greed": 0.8190000000000002,
+    "mayer_multiple": 0.18582630376859818,
+    "fear_greed": 0.8253637989834126,
     "m2_yoy": 0.3,
-    "yield_curve_spread": 0.29850091218745944,
-    "etf_flows": 0.1624746528270727,
-    "funding_rate": 0.11713810652908224,
-    "dxy": 0.3989160073150507,
+    "yield_curve_spread": 0.2983338570489996,
+    "etf_flows": 0.2493823673159972,
+    "funding_rate": 0.11804589724055518,
+    "dxy": 0.3988125455085654,
     "lth_supply": 0.34,
     "pi_gap": 0.1,
     "cipherb": 1.0,
@@ -322,36 +322,36 @@
     "btc_price_cycle": 0.05494505494505495
   },
   "v3_normalized_scores": {
-    "nupl": 36,
-    "mvrv_z_score": 24,
-    "rhodl_ratio": 14,
-    "cvdd_ratio": 11,
-    "asopr": 45,
-    "puell": 40,
-    "mayer_multiple": 17,
-    "fear_greed": 10,
+    "nupl": 29,
+    "mvrv_z_score": 20,
+    "rhodl_ratio": 26,
+    "cvdd_ratio": 8,
+    "asopr": 44,
+    "puell": 24,
+    "mayer_multiple": 10,
+    "fear_greed": 9,
     "m2_yoy": 39,
-    "yield_curve_spread": 60,
-    "etf_flows": 51,
+    "yield_curve_spread": 59,
+    "etf_flows": 14,
     "funding_rate": 49,
-    "dxy": 84,
-    "lth_supply": 22,
+    "dxy": 85,
+    "lth_supply": 23,
     "pi_gap": 24,
-    "cipherb": 16,
-    "btc_price_cycle": 4
+    "cipherb": 17,
+    "btc_price_cycle": 5
   },
   "v3_dxy_adj": {
-    "score": 84,
+    "score": 85,
     "adjustment": 0.0
   },
   "v3_signal": {
-    "meta_score": 20,
+    "meta_score": 18,
     "zone": "bottom",
-    "conviction": 0.886,
+    "conviction": 0.89,
     "flag": "CONFIRMED_BOTTOM",
     "trust": {
-      "v3": 0.555,
-      "wr": 0.59
+      "v3": 0.588,
+      "wr": 0.728
     },
     "agreement": "confirmed",
     "tiz_maturity": 0.682,
@@ -382,7 +382,7 @@
       "dxy_vs_sma20w_pct": 2.98,
       "dxy_roc_13w_pct": 4.41,
       "pressure_active": true,
-      "as_of": "2026-12-02"
+      "as_of": "2026-12-03"
     },
     "train_n": 769,
     "vol13_ann_pct": 36.5,
@@ -399,16 +399,16 @@
   },
   "forward_risk_method": "causal_vol13_logistic",
   "causal_valuation": {
-    "valuation_score": 16.2,
-    "mvrv_rank_pct": 17.8,
-    "mvrv_pct": 0.1782,
+    "valuation_score": 10.5,
+    "mvrv_rank_pct": 14.1,
+    "mvrv_pct": 0.1407,
     "value_sell_veto": true,
     "cost_basis_components": 3,
-    "history_n": 5933,
+    "history_n": 5934,
     "causal_btcbri": 15.3,
     "v52_components": {
       "valuation": 7,
-      "cycle_mcap": 27,
+      "cycle_mcap": 28,
       "momentum": 50,
       "weights": {
         "valuation": 75.6,
@@ -464,8 +464,8 @@
         "key": "mvrv",
         "label": "Собівартість (MVRV Z)",
         "role": "core_valuation",
-        "value": 0.21,
-        "causal_pct": 17.8,
+        "value": 0.038,
+        "causal_pct": 14.1,
         "status": "value_zone",
         "stale": false
       },
@@ -481,8 +481,8 @@
         "key": "mayer_multiple",
         "label": "Тренд SMA40w / 200DMA (Mayer)",
         "role": "core_trend",
-        "value": 0.826,
-        "causal_pct": 21.7,
+        "value": 0.741,
+        "causal_pct": 12.0,
         "status": "value_zone",
         "stale": false
       },
@@ -490,17 +490,17 @@
         "key": "puell_multiple",
         "label": "Майнери (Puell)",
         "role": "confirmation",
-        "value": 0.805,
-        "causal_pct": 28.6,
-        "status": "neutral",
+        "value": 0.67,
+        "causal_pct": 17.1,
+        "status": "value_zone",
         "stale": false
       },
       {
         "key": "cvdd_ratio",
         "label": "Підлога циклу (CVDD)",
         "role": "confirmation",
-        "value": 1.152,
-        "causal_pct": 2.2,
+        "value": 1.032,
+        "causal_pct": 0.3,
         "status": "value_zone",
         "stale": false
       },
@@ -508,8 +508,8 @@
         "key": "asopr",
         "label": "Реаліз. прибуток (aSOPR)",
         "role": "confirmation",
-        "value": 0.9886,
-        "causal_pct": 0.6,
+        "value": 0.9851,
+        "causal_pct": 0.4,
         "status": "capitulation",
         "stale": false
       },
@@ -517,8 +517,8 @@
         "key": "fear_greed",
         "label": "Fear & Greed (7d)",
         "role": "sentiment",
-        "value": 9.6,
-        "causal_pct": 1.6,
+        "value": 9.1,
+        "causal_pct": 1.5,
         "status": "extreme_fear",
         "stale": false
       },
@@ -526,8 +526,8 @@
         "key": "funding_rate",
         "label": "Фандінг 7d (%)",
         "role": "leverage",
-        "value": 0.00428,
-        "causal_pct": 32.9,
+        "value": 0.00411,
+        "causal_pct": 31.7,
         "status": "neutral",
         "stale": false
       },
@@ -535,8 +535,8 @@
         "key": "etf_flows",
         "label": "Спот ETF 7d ($M)",
         "role": "institutional_flow",
-        "value": 190.2,
-        "status": "inflow",
+        "value": -715.6,
+        "status": "outflow",
         "stale": false
       },
       {
@@ -575,18 +575,18 @@
     ],
     "status_label": "CLEAR"
   },
-  "meta_score": 21.9,
-  "signal_agreement": 1.0,
+  "meta_score": 20.9,
+  "signal_agreement": 0.98,
   "market_regime": "Wait",
   "decision_suppressed": false,
   "decision_suppression_reason": null,
-  "composite_risk": 21.9,
-  "v3_oc_coherence": 0.555,
-  "conflict_score": 33,
-  "confidence_score": 67,
+  "composite_risk": 20.9,
+  "v3_oc_coherence": 0.588,
+  "conflict_score": 30,
+  "confidence_score": 70,
   "uncertainty_breakdown": {
-    "core_std": 9.8,
-    "dispersion_pts": 17.9,
+    "core_std": 8.2,
+    "dispersion_pts": 15.0,
     "regime_pts": 15.0,
     "data_penalty_pts": 0.0,
     "core_components_n": 4
@@ -621,7 +621,7 @@
       }
     }
   },
-  "bri_score": 22,
+  "bri_score": 20,
   "bri_version": "v5",
   "forward_risk": 21.8,
   "forward_risk_validated": true,
@@ -654,7 +654,7 @@
     "trailing_armed": false,
     "trailing_peak_bri": 83.0,
     "trailing_exit_trigger": null,
-    "tiz_le25_days": 12,
+    "tiz_le25_days": 13,
     "tiz_confirmed": false,
     "weekly_wt_spread": -14.63,
     "kraken_wt_spread": -14.59,
@@ -665,29 +665,29 @@
   },
   "macro_score": 63,
   "ma_context": {
-    "dma_200": 71307.2,
-    "dma_200_slope_30d": -2.53,
+    "dma_200": 71184.0,
+    "dma_200_slope_30d": -2.7,
     "above_dma_200": false,
-    "mayer_multiple": 0.826,
-    "wma_200": 67712.2,
-    "ma200w_ratio": 0.76,
+    "mayer_multiple": 0.741,
+    "wma_200": 67733.9,
+    "ma200w_ratio": 0.77,
     "ma_regime": "DEEP_ACCUMULATION"
   },
   "market_context": {
-    "score": 22,
+    "score": 20,
     "phase": "BOTTOM",
     "bottom_weight": 1.0,
     "neutral_weight": 0.0,
     "top_weight": 0.0,
-    "conflict_score": 33,
-    "confidence_score": 67,
+    "conflict_score": 30,
+    "confidence_score": 70,
     "ma_regime": "DEEP_ACCUMULATION",
-    "dma_200": 71307.2,
-    "dma_200_slope_30d": -2.53,
-    "wma_200": 67712.2,
-    "ma200w_ratio": 0.76
+    "dma_200": 71184.0,
+    "dma_200_slope_30d": -2.7,
+    "wma_200": 67733.9,
+    "ma200w_ratio": 0.77
   },
-  "sp_v2": 22,
+  "sp_v2": 20,
   "phase": {
     "phase": "BOTTOM",
     "top_signal": 0,
@@ -700,70 +700,70 @@
     "probabilistic": false
   },
   "base": {
-    "btc_price": 51472.49,
+    "btc_price": 52150.38,
     "nupl": {
-      "raw": 10.6341,
-      "score": 36
+      "raw": 2.1116,
+      "score": 29
     },
     "mvrv": {
-      "raw": 0.2103,
-      "score": 24
+      "raw": 0.0379,
+      "score": 20
     },
     "rhodl_ratio": {
-      "raw": 601.7151,
-      "score": 14
+      "raw": 844.3367,
+      "score": 26
     },
     "cvdd_ratio": {
-      "raw": 1.1523,
-      "score": 11
+      "raw": 1.0315,
+      "score": 8
     },
     "asopr": {
-      "raw": 0.9885857142857143,
-      "score": 45
+      "raw": 0.9851142857142857,
+      "score": 44
     },
     "puell_multiple": {
-      "raw": 0.8048,
-      "score": 40
+      "raw": 0.6702,
+      "score": 24
     },
     "mayer_multiple": {
       "raw": {
-        "value": 0.826,
-        "dma_200": 71307.2,
-        "dma_200_slope_30d": -2.53,
+        "value": 0.741,
+        "dma_200": 71184.0,
+        "dma_200_slope_30d": -2.7,
         "above_dma_200": false,
-        "wma_200": 67712.2,
-        "ma200w_ratio": 0.76,
+        "wma_200": 67733.9,
+        "ma200w_ratio": 0.77,
         "ma_regime": "DEEP_ACCUMULATION",
-        "current_price": 51472.5,
-        "score": 20
+        "current_price": 52150.4,
+        "score": 15
       },
-      "score": 17
+      "score": 10
     },
     "fear_greed": {
-      "raw": 9.6,
-      "score": 10
+      "raw": 9.1,
+      "score": 9
     },
     "m2_mom": {
       "raw": 8.31,
       "score": 39
     },
     "yield_curve": {
-      "raw": 0.21,
-      "score": 60
+      "raw": 0.22,
+      "score": 59
     },
     "etf_flows": {
       "raw": {
-        "value": 190.2,
-        "daily_flow": 190.2,
-        "total_cumulative": 51110.0,
-        "date": "2026-12-03"
+        "value": -715.6,
+        "daily_flow": -715.6,
+        "total_cumulative": 50390.0,
+        "date": "2026-12-04"
       },
-      "score": 51
+      "score": 14
     },
     "funding_rate": {
       "raw": {
-        "latest": -0.00517,
-        "avg_7d": 0.00428,
+        "latest": -0.00017,
+        "avg_7d": 0.00411,
         "score": 36,
         "periods": 21,
         "source": "Bybit+Binance"
@@ -772,16 +772,16 @@
     },
     "dxy": {
       "raw": 123.9881,
-      "score": 84
+      "score": 85
     },
     "lth_supply_pct": {
-      "raw": 15975602.0372,
-      "score": 22
+      "raw": 15889667.7573,
+      "score": 23
     },
     "pi_cycle": {
       "raw": {
-        "ma111": 75884.0,
-        "ma350x2": 147811.0,
+        "ma111": 75792.0,
+        "ma350x2": 147624.0,
         "gap_pct": 48.66,
         "score": 51,
         "cross": false
@@ -791,12 +791,12 @@
   },
   "computed": {
     "baskets": {
-      "OC": 24,
-      "MS": 18,
+      "OC": 20,
+      "MS": 15,
       "MC": 49,
       "CP": 17,
-      "onchain": 24,
-      "tech": 18,
+      "onchain": 20,
+      "tech": 15,
       "macro": 63
     },
     "phase": {
@@ -807,19 +807,19 @@
       "ma_regime": "DEEP_ACCUMULATION"
     },
     "ma_context": {
-      "dma_200": 71307.2,
-      "dma_200_slope_30d": -2.53,
+      "dma_200": 71184.0,
+      "dma_200_slope_30d": -2.7,
       "above_dma_200": false,
-      "mayer_multiple": 0.826,
-      "wma_200": 67712.2,
-      "ma200w_ratio": 0.76,
+      "mayer_multiple": 0.741,
+      "wma_200": 67733.9,
+      "ma200w_ratio": 0.77,
       "ma_regime": "DEEP_ACCUMULATION"
     },
-    "OC_read": 24,
-    "raw_utility_score": 24,
+    "OC_read": 20,
+    "raw_utility_score": 21,
     "coherence": {
-      "oc_score": 0.555,
-      "factor": 0.867
+      "oc_score": 0.588,
+      "factor": 0.876
     },
     "tiz": {
       "score": 15,
@@ -828,19 +828,19 @@
       "calibration": 280
     },
     "utilities": {
-      "nupl": 0.3764045173833997,
-      "mvrv_z_score": 0.3764045173833997,
-      "rhodl_ratio": 0.6806505630923121,
+      "nupl": 0.37650216599494996,
+      "mvrv_z_score": 0.37650216599494996,
+      "rhodl_ratio": 0.6825204504738497,
       "cvdd_ratio": 1.0,
       "asopr": 0.1,
       "puell": 1.0,
-      "mayer_multiple": 0.18599686657584266,
-      "fear_greed": 0.8190000000000002,
+      "mayer_multiple": 0.18582630376859818,
+      "fear_greed": 0.8253637989834126,
       "m2_yoy": 0.3,
-      "yield_curve_spread": 0.29850091218745944,
-      "etf_flows": 0.1624746528270727,
-      "funding_rate": 0.11713810652908224,
-      "dxy": 0.3989160073150507,
+      "yield_curve_spread": 0.2983338570489996,
+      "etf_flows": 0.2493823673159972,
+      "funding_rate": 0.11804589724055518,
+      "dxy": 0.3988125455085654,
       "lth_supply": 0.34,
       "pi_gap": 0.1,
       "cipherb": 1.0,
@@ -851,12 +851,12 @@
   },
   "scoring": {
     "bri_version": "v5",
-    "final_score": 22,
+    "final_score": 20,
     "forward_risk": 21.8,
     "forward_risk_validated": true,
     "v5b_score": 21.8,
-    "meta_score": 21.9,
-    "signal_agreement": 1.0,
+    "meta_score": 20.9,
+    "signal_agreement": 0.98,
     "market_regime": "Wait",
     "target_allocation_pct": 0,
     "allocation_signal": {
@@ -887,7 +887,7 @@
       "trailing_armed": false,
       "trailing_peak_bri": 83.0,
       "trailing_exit_trigger": null,
-      "tiz_le25_days": 12,
+      "tiz_le25_days": 13,
       "tiz_confirmed": false,
       "weekly_wt_spread": -14.63,
       "kraken_wt_spread": -14.59,
@@ -896,21 +896,21 @@
       "value_sell_veto": true,
       "abstain": false
     },
-    "composite_risk": 21.9,
+    "composite_risk": 20.9,
     "dxy_adj": 0.0,
     "pi_cross": false,
     "flag": "CONFIRMED_BOTTOM",
-    "conviction": 0.886
+    "conviction": 0.89
   },
   "archive": {
     "v1": {
-      "onchain_score": 16,
-      "tech_score": 23,
-      "final_score": 20
+      "onchain_score": 15,
+      "tech_score": 19,
+      "final_score": 17
     },
     "v2": {
-      "onchain_score": 21,
-      "tech_score": 30,
+      "onchain_score": 17,
+      "tech_score": 21,
       "final_score": 28,
       "regime": "bottom",
       "tiz_score": 16
