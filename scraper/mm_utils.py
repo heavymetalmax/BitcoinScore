@@ -121,6 +121,97 @@ def get_bmp_trace_full(url, trace_name_substr, multiply=1.0, timeout=90000):
     return []
 
 
+def _merged_series_js(needle, n=None):
+    """JS that merges every Plotly trace whose name contains `needle`, by index.
+
+    BMP splits some series into several same-named traces — the SOPR chart keeps the
+    y >= 0 half and the y < 0 half in separate traces with nulls where the other half
+    has data. Matching a single trace therefore returns only half the series.
+    """
+    tail = f'merged.slice(-{n})' if n else 'merged'
+    return f"""() => {{
+        const gd = document.querySelector('.js-plotly-plot');
+        if(!gd || !gd.data) return null;
+        const needle = {json.dumps(needle.lower())};
+        const matches = gd.data.filter(t => (t.name || '').toLowerCase().includes(needle));
+        if(!matches.length) return null;
+        matches.sort((a, b) => (b.y || []).length - (a.y || []).length);
+        const len = Math.max(...matches.map(t => (t.y || []).length));
+        const merged = new Array(len).fill(null);
+        for(const t of matches) {{
+            const y = t.y || [];
+            for(let i = 0; i < y.length; i++) {{
+                if(y[i] !== null && y[i] !== undefined) merged[i] = y[i];
+            }}
+        }}
+        return {{ y: {tail}, x: (matches[0].x || []), len: len }};
+    }}"""
+
+
+def get_bmp_trace_merged_last_n(url, trace_name_substr, n=7, multiply=1.0, timeout=60000):
+    """Last N values of a BMP trace, merging same-named split traces by index.
+
+    Use this instead of get_bmp_trace_last_n whenever the chart may split one series
+    across several traces (e.g. SOPR positive/negative halves).
+    """
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            ctx = browser.new_context()
+            page = ctx.new_page()
+            page.goto(url, wait_until='domcontentloaded', timeout=timeout)
+            try:
+                page.wait_for_selector('.js-plotly-plot', timeout=min(timeout, 30000))
+            except Exception:
+                pass
+            page.wait_for_timeout(4000)
+            res = page.evaluate(_merged_series_js(trace_name_substr, n))
+            try:
+                browser.close()
+            except Exception:
+                pass
+            if res and res.get('y'):
+                return [round(float(v) * multiply, 4) for v in res['y'] if v is not None]
+    except Exception as e:
+        logger.warning('get_bmp_trace_merged_last_n failed for %s (%s): %s', url, trace_name_substr, e)
+    return []
+
+
+def get_bmp_trace_full_merged(url, trace_name_substr, multiply=1.0, timeout=90000):
+    """Whole history of a BMP trace with same-named split traces merged by index.
+
+    Returns [[date_str, value], ...]. Drops tail indices whose x has no date
+    counterpart (BMP pads the x axis with future dates beyond the last data point).
+    """
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            ctx = browser.new_context()
+            page = ctx.new_page()
+            page.goto(url, wait_until='domcontentloaded', timeout=timeout)
+            try:
+                page.wait_for_selector('.js-plotly-plot', timeout=min(timeout, 30000))
+            except Exception:
+                pass
+            page.wait_for_timeout(4000)
+            res = page.evaluate(_merged_series_js(trace_name_substr))
+            try:
+                browser.close()
+            except Exception:
+                pass
+            if res and res.get('y') and res.get('x'):
+                x = res['x']
+                out = []
+                for i, v in enumerate(res['y']):
+                    if v is None or i >= len(x):
+                        continue
+                    out.append([str(x[i])[:10], round(float(v) * multiply, 6)])
+                return out
+    except Exception as e:
+        logger.warning('get_bmp_trace_full_merged failed for %s (%s): %s', url, trace_name_substr, e)
+    return []
+
+
 def get_bmp_trace_last_n(url, trace_name_substr, n=7, multiply=1.0, timeout=60000):
     """Fetch the last N values of a Plotly trace from a BitcoinMagazinePro chart page.
     Returns a list of floats or an empty list.

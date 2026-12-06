@@ -87,7 +87,9 @@ def main():
                 if field == 'nupl':
                     val = round(val * 100.0, 6)   # fraction → percentage
                 elif field == 'asopr':
-                    val = round(val + 1.0, 6)      # delta → actual aSOPR
+                    # History stores absolute aSOPR; older rows held the raw BMP
+                    # deviation (SOPR-1, centred on 0) and still need the shift.
+                    val = round(val + 1.0, 6) if val < 0.5 else round(val, 6)
                 row[field] = val
                 added_any = True
         if added_any:
