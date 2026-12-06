@@ -34,7 +34,13 @@ def parse_financial_value(val):
         return 0.0
 
 def get_etf_flows():
-    """Fetch daily ETF flows — CoinGlass primary, Farside fallback.
+    """Fetch ETF flows — CoinGlass cards (fresh) + a real 7d sum.
+
+    `value` is the 7-day net-flow sum in $M. CoinGlass only exposes that in its
+    USD-denominated table; when it cannot be read, the Farside 7d sum is used and
+    the source is recorded in `value_source`. Falling back to the daily flow is
+    the last resort and is explicitly flagged — silently doing so is what made
+    the 7d metric equal the daily flow for months.
 
     Returns:
         dict: {
@@ -44,17 +50,52 @@ def get_etf_flows():
             'date': str (latest data date YYYY-MM-DD)
         } or None
     """
-    # Primary: CoinGlass (1-2 day lag, Playwright)
+    # Primary: CoinGlass cards (1-2 day lag; Zyte or Playwright)
+    result = None
     try:
         from .etf_flows_coinglass import get_etf_flows_coinglass
         result = get_etf_flows_coinglass()
-        if result:
-            return result
-        logger.warning('CoinGlass ETF returned None — falling back to Farside')
+        if not result:
+            logger.warning('CoinGlass ETF returned None — using Farside entirely')
     except Exception as e:
-        logger.warning('CoinGlass ETF failed (%s) — falling back to Farside', e)
+        logger.warning('CoinGlass ETF failed (%s) — using Farside entirely', e)
 
-    # Fallback: Farside (9+ day lag, HTML scrape)
+    # The 7d sum: Farside publishes it as a plain HTML table (fast, no JS), so it is
+    # tried first. CoinGlass only has it inside the USD tab of a rendered table.
+    farside = _fetch_farside()
+
+    if not result:
+        if farside:
+            farside['value_source'] = 'Farside'
+        return farside
+
+    if farside and farside.get('value') is not None:
+        result['value'] = farside['value']
+        result['value_source'] = 'Farside'
+        return result
+
+    try:
+        from .etf_flows_coinglass import _fetch_7d_via_playwright
+        seven = _fetch_7d_via_playwright()
+    except Exception as e:
+        logger.warning('CoinGlass 7d table failed (%s)', e)
+        seven = None
+
+    if seven is not None:
+        result['value'] = seven
+        result['value_source'] = 'CoinGlass USD table'
+        return result
+
+    # Keep the pipeline alive, but never pass the daily flow off as the 7d sum silently.
+    result['value'] = result.get('daily_flow') or 0.0
+    result['value_source'] = 'daily_fallback'
+    logger.warning('ETF 7d sum unavailable from every source — value = daily flow (%.1fM)',
+                   result['value'])
+    return result
+
+
+def _fetch_farside():
+    """Farside daily ETF flows table (9+ day lag, plain HTML)."""
     logger.info("Fetching ETF flows from Farside...")
     try:
         response = requests.get(_FARSIDE_URL, impersonate="chrome", timeout=20)
@@ -63,11 +104,21 @@ def get_etf_flows():
             return None
             
         dfs = pd.read_html(io.StringIO(response.text))
-        if len(dfs) < 2:
+        if not dfs:
             logger.error("Could not find ETF flows table in Farside HTML.")
             return None
-            
-        df = dfs[1]
+
+        # Pick the flows table by its headers — it used to be index 1, but the page
+        # now serves it first and index 1 is a "How can we assist you?" widget.
+        df = None
+        for cand in dfs:
+            heads = {str(c[-1] if isinstance(c, tuple) else c).strip().lower() for c in cand.columns}
+            if 'date' in heads and 'total' in heads:
+                df = cand
+                break
+        if df is None:
+            logger.warning("Farside: no table with Date+Total columns (tables: %d)", len(dfs))
+            return None
         
         # Clean rows
         if df.iloc[0].isna().all() or df.iloc[0, 0] == 'Date':

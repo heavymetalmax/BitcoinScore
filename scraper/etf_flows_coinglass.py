@@ -67,7 +67,7 @@ def _parse_date(s: str) -> str | None:
     return None
 
 
-def _parse_html(html: str) -> dict | None:
+def _parse_html(html: str, usd_table: bool = False) -> dict | None:
     """Extract ETF summary values from rendered CoinGlass HTML."""
     from html.parser import HTMLParser
 
@@ -83,11 +83,16 @@ def _parse_html(html: str) -> dict | None:
     p = TextExtractor()
     p.feed(html)
     lines = p.texts
-    return _parse_lines(lines)
+    return _parse_lines(lines, usd_table=usd_table)
 
 
-def _parse_lines(lines: list) -> dict | None:
-    """Parse a flat list of text fragments into ETF metrics."""
+def _parse_lines(lines: list, usd_table: bool = False) -> dict | None:
+    """Parse a flat list of text fragments into ETF metrics.
+
+    usd_table: only the USD-denominated flow table yields a valid 7d sum in $M.
+    The page defaults to the BTC-denominated table (cells like '-10.14K'), which
+    must never be summed into a USD metric.
+    """
     daily_flow = None
     total_cumulative = None
     last_update_date = None
@@ -129,8 +134,8 @@ def _parse_lines(lines: list) -> dict | None:
         logger.error('CoinGlass: no values parsed. Lines sample: %s', lines[:30])
         return None
 
-    # 7-day rolling sum from table rows
-    value_7d = _parse_7d_total(lines)
+    # 7-day rolling sum from the USD flow table (None when it was not the USD view)
+    value_7d = _parse_7d_total(lines) if usd_table else None
 
     # Sanity: reject obviously wrong parses (historical max ~3000M)
     _MAX_PLAUSIBLE = 4000.0
@@ -145,22 +150,30 @@ def _parse_lines(lines: list) -> dict | None:
         last_update_date = datetime.date.today().isoformat()
 
     result = {
-        'value': round(value_7d if value_7d is not None else (daily_flow or 0.0), 2),
+        # None = unknown; the caller must fall back to a real 7d source, never to daily
+        'value': round(value_7d, 2) if value_7d is not None else None,
         'daily_flow': round(daily_flow or 0.0, 2),
         'total_cumulative': round(total_cumulative or 0.0, 2),
         'date': last_update_date,
     }
     logger.info(
-        'CoinGlass ETF: date=%s  daily=%.1fM  7d=%.1fM  cum=%.1fM',
-        result['date'], result['daily_flow'], result['value'], result['total_cumulative'],
+        'CoinGlass ETF: date=%s  daily=%.1fM  7d=%s  cum=%.1fM',
+        result['date'], result['daily_flow'],
+        f"{result['value']:.1f}M" if result['value'] is not None else 'n/a',
+        result['total_cumulative'],
     )
     return result
 
 
 def _parse_7d_total(lines: list) -> float | None:
-    """Sum the Total column for the last 7 dated rows in the table."""
+    """Sum the Total column for the last 7 dated rows of the USD table.
+
+    USD-view cells look like '-535.70M' / '+6.70M' / '0' ($ sign is dropped by the
+    renderer), so a '$'-based regex silently matched nothing and the 7d sum was
+    discarded — leaving the daily flow to masquerade as the 7d figure.
+    """
     date_re = re.compile(r'^\d{4}-\d{2}-\d{2}$')
-    usd_re = re.compile(r'^[+\-]?\$[\d,.]+[BMK]?$')
+    cell_re = re.compile(r'^[+\-]?\$?[\d,.]+[BMKbmk]?$')
 
     rows = []
     i = 0
@@ -170,7 +183,7 @@ def _parse_7d_total(lines: list) -> float | None:
             nums = []
             j = i + 1
             while j < len(lines) and not date_re.match(lines[j]) and j < i + 25:
-                if usd_re.match(lines[j].replace(',', '')):
+                if cell_re.match(lines[j].replace(',', '')):
                     nums.append(lines[j])
                 j += 1
             if nums:
@@ -249,12 +262,85 @@ def _fetch_via_playwright() -> dict | None:
         return None
 
 
+def _fetch_7d_via_playwright(attempts: int = 2) -> float | None:
+    """7-day net-flow sum in $M from the USD view of the CoinGlass flow table.
+
+    The page opens on the BTC-denominated table (cells like '-10.14K'), and the
+    rendered HTML has no '$' prefixes, so the USD tab must be clicked before the
+    totals can be summed as dollars. Zyte cannot click, hence Playwright here.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        logger.warning('CoinGlass: playwright not available for 7d table')
+        return None
+
+    for attempt in range(1, attempts + 1):
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                ctx = browser.new_context(
+                    locale='en-US',
+                    extra_http_headers={'accept-language': 'en-US,en;q=0.9'},
+                )
+                page = ctx.new_page()
+                page.goto(_URL, wait_until='domcontentloaded', timeout=_TIMEOUT_MS)
+                try:
+                    page.wait_for_selector('text=Daily Total Net Inflow', timeout=20_000)
+                except Exception:
+                    logger.warning('CoinGlass/Playwright(7d) attempt %d: cards not found', attempt)
+                    browser.close()
+                    continue
+                page.wait_for_timeout(2000)
+                try:
+                    page.get_by_text('USD', exact=True).first.click(timeout=10_000)
+                    page.wait_for_timeout(2500)
+                except Exception as e:
+                    logger.warning('CoinGlass/Playwright(7d) attempt %d: USD toggle failed (%s)', attempt, e)
+                    browser.close()
+                    continue
+                html = page.content()
+                browser.close()
+
+            from html.parser import HTMLParser
+
+            class _T(HTMLParser):
+                def __init__(self):
+                    super().__init__()
+                    self.t = []
+
+                def handle_data(self, data):
+                    d = data.strip()
+                    if d:
+                        self.t.append(d)
+
+            tp = _T()
+            tp.feed(html)
+            lines = tp.t
+            # Require USD evidence: the BTC view's totals carry no 'M'/'B' suffix.
+            if not any(re.match(r'^[+\-]?\$?[\d,.]+[MB]$', l.replace(',', '')) for l in lines):
+                logger.warning('CoinGlass/Playwright(7d) attempt %d: still BTC view', attempt)
+                continue
+            value = _parse_7d_total(lines)
+            if value is not None and abs(value) <= 4000.0:
+                logger.info('CoinGlass/Playwright(7d): %.1fM', value)
+                return value
+            logger.warning('CoinGlass/Playwright(7d) attempt %d: implausible sum %s', attempt, value)
+        except Exception as e:
+            logger.warning('CoinGlass/Playwright(7d) attempt %d failed: %s', attempt, e)
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Public entry point
 # ---------------------------------------------------------------------------
 
 def get_etf_flows_coinglass() -> dict | None:
-    """Return ETF flows dict or None. Tries Zyte first, then Playwright."""
+    """Return ETF flows dict or None. Tries Zyte first, then Playwright.
+
+    `value` (7d sum) is None when no USD-denominated table could be read — the
+    caller must then use another 7d source instead of passing daily off as 7d.
+    """
     api_key = os.getenv('ZYTE_API_KEY')
     if api_key:
         result = _fetch_via_zyte(api_key)
