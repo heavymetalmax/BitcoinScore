@@ -2,7 +2,9 @@ name: Update BTC Data
 
 on:
   schedule:
-    - cron: '10 12 * * *'  # fallback at 08:10 ET (12:10 UTC; GitHub runs it hours late - accepted). Freshness-check skips if the 08:00 ET home-server run already updated.
+    - cron: '0 16 * * *'  # fallback #1 (UTC). GitHub often runs schedules hours late; freshness check skips if data is already fresh.
+    - cron: '0 18 * * *'  # fallback #2 in case #1 did not run
+    - cron: '0 20 * * *'  # fallback #3
   workflow_dispatch: {}
 
 jobs:
