@@ -3,16 +3,32 @@
 # BitcoinScore Production Update & Auto-Recovery Pipeline
 # ==============================================================================
 # Supports:
-#   1. Regular scheduled run:      ./scripts/run_production_update.sh
-#   2. Catchup / auto-recovery:    ./scripts/run_production_update.sh --catchup
+#   1. Immediate manual run:       ./scripts/run_production_update.sh
+#   2. Scheduled UTC-hour run:     ./scripts/run_production_update.sh --at-utc-hour 9
+#   3. Catchup / auto-recovery:    ./scripts/run_production_update.sh --catchup
 #
-# If run with --catchup:
-#   - Skips if current hour < 15 (before scheduled time).
-#   - Skips if data was already updated today (either by a prior run or by fallback).
-#   - If 15:00 run was missed (e.g. server was offline) and fallback hasn't updated yet:
-#     -> Immediately executes update and cancels active/queued GitHub Actions fallback!
+# Guarded runs (--at-utc-hour / --catchup):
+#   - --at-utc-hour <H>: exits silently before locking if current UTC hour != H.
+#   - --catchup: exits silently before locking if current UTC hour < 9.
+#   - Both skip if origin/main data/data.json was already updated today (UTC).
+#   - Otherwise executes update and cancels active/queued GitHub Actions fallback!
 # ==============================================================================
 set -eo pipefail
+export TZ=UTC
+
+MODE="${1:-}"
+TARGET_UTC_HOUR="${2:-9}"
+CURRENT_UTC_HOUR=$((10#$(date -u +%H)))
+
+if [ "$MODE" = "--at-utc-hour" ]; then
+    if [ "$CURRENT_UTC_HOUR" -ne "$TARGET_UTC_HOUR" ]; then
+        exit 0
+    fi
+elif [ "$MODE" = "--catchup" ]; then
+    if [ "$CURRENT_UTC_HOUR" -lt 9 ]; then
+        exit 0
+    fi
+fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK_FILE="/tmp/bitcoinscore.lock"
@@ -20,33 +36,29 @@ LOCK_FILE="/tmp/bitcoinscore.lock"
 # Non-blocking lock to prevent overlapping runs
 exec 200>"$LOCK_FILE"
 if ! flock -n 200; then
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Another BitcoinScore update is already running. Exiting cleanly."
+    echo "[$(date '+%Y-%m-%d %H:%M:%S UTC')] Another BitcoinScore update is already running. Exiting cleanly."
     exit 0
 fi
 
 cd "$REPO_DIR"
 
-MODE="${1:-}"
-
 # 1. Fetch latest remote state
 git fetch origin main -q || true
 
-# 2. If running in catchup mode, check whether an update is actually needed
-if [ "$MODE" = "--catchup" ]; then
-    CURRENT_HOUR=$(date +%-H)
-    if [ "$CURRENT_HOUR" -lt 15 ]; then
-        echo "[$(date '+%Y-%m-%d %H:%M:%S')] Catchup: Current hour ($CURRENT_HOUR) is before 15:00. Skipping."
-        exit 0
-    fi
-
-    # Check if origin/main was already updated today (e.g. by fallback or manual dispatch)
+# 2. For scheduled / catchup runs, check whether today's update is still needed
+if [ "$MODE" = "--catchup" ] || [ "$MODE" = "--at-utc-hour" ]; then
+    # Check if origin/main was already updated today (e.g. by prior run or manual dispatch)
     if git show origin/main:data/data.json 2>/dev/null | python3 tools/check_freshness.py - >/dev/null 2>&1; then
-        echo "[$(date '+%Y-%m-%d %H:%M:%S')] Catchup: origin/main is already updated for today. Syncing and exiting."
+        echo "[$(date '+%Y-%m-%d %H:%M:%S UTC')] $MODE: origin/main is already updated for today. Syncing and exiting."
         git reset --hard origin/main -q
         exit 0
     fi
 
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Catchup: Missed schedule detected (server was offline at 15:00 and fallback hasn't run). Starting auto-recovery update now!"
+    if [ "$MODE" = "--at-utc-hour" ]; then
+        echo "[$(date '+%Y-%m-%d %H:%M:%S UTC')] Scheduled 09:00 UTC update starting now!"
+    else
+        echo "[$(date '+%Y-%m-%d %H:%M:%S UTC')] Catchup: Today's update is not on origin/main yet. Starting auto-recovery update now!"
+    fi
 fi
 
 # 3. Cancel any in-progress or queued GitHub fallback runs before we start
@@ -69,19 +81,16 @@ python -m scraper.scraper
 
 # 7. Auxiliary tools
 python3 tools/generate_report.py || true
-
-# 8. Export data/ -> web/ (writes web/history/scores.json via sync_web_scores)
-python3 tools/export_web.py
-
-# 9. Generate the BRI calendar feed — reads web/history/scores.json for causal_btcbri,
-#    so it MUST run after the export, otherwise it falls back to the legacy score.
 python3 tools/generate_ics.py || true
 
-# 10. Commit changes in data/ and web/
+# 8. Export data/ -> web/
+python3 tools/export_web.py
+
+# 9. Commit changes in data/ and web/
 git add data/ web/
 git commit -m "chore: update data $(date +%Y-%m-%d)" 2>&1 || true
 
-# 11. Push to origin main with rebase retry
+# 10. Push to origin main with rebase retry
 if ! git push origin main 2>&1; then
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] Push rejected — rebasing onto origin/main..."
     if git pull --rebase origin main 2>&1; then
@@ -93,7 +102,7 @@ if ! git push origin main 2>&1; then
     fi
 fi
 
-# 12. Cancel any fallback run that may have been triggered on GitHub Actions while scraper was running
+# 11. Cancel any fallback run that may have been triggered on GitHub Actions while scraper was running
 python3 tools/cancel_fallback.py || true
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Update completed and pushed successfully."
