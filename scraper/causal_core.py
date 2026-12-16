@@ -159,6 +159,122 @@ def _spearman_rho(xs: list[float], ys: list[float]) -> float | None:
     return (num / denom) if denom > 1e-12 else 0.0
 
 
+STRATEGY_POSITION_DEFS = {
+    'pyr_max': {'mode': 'Pyramid_Max', 'label': '20/30/50 · Піраміда'},
+    'pyr_soft': {'mode': 'Staged_50_50', 'label': '50/50 · Поетапний'},
+    '100_100': {'mode': 'V52_Index_Threshold', 'label': '100/100 · Один ордер'},
+}
+
+
+def _new_position_ledger() -> dict[str, Any]:
+    """Per-strategy lot ledger: remembers every entry price/date and realized P&L."""
+    return {
+        'lots': [],
+        'cycle_start_date': None,
+        'cycle_cost_pct': 0.0,
+        'cycle_realized_usd_per_100': 0.0,
+        'realized_usd_per_100': 0.0,
+        'last_closed_trade': None,
+    }
+
+
+def _ledger_apply_target(ledger: dict[str, Any], old_alloc: float, new_alloc: float, price: float | None, date_iso: str) -> None:
+    """Apply an allocation change (target decided at close, executed at next open) to the lot ledger."""
+    old = max(0.0, min(1.0, float(old_alloc)))
+    new = max(0.0, min(1.0, float(new_alloc)))
+    if abs(new - old) < 1e-9 or price is None or float(price) <= 0:
+        return
+    px = float(price)
+    if new > old:
+        delta = new - old
+        if old <= 1e-9:
+            ledger['cycle_start_date'] = date_iso
+            ledger['cycle_cost_pct'] = 0.0
+            ledger['cycle_realized_usd_per_100'] = 0.0
+        ledger['lots'].append({
+            'date': date_iso,
+            'price': round(px, 2),
+            'alloc_pct': round(delta * 100.0, 2),
+            'remaining_pct': round(delta * 100.0, 2),
+        })
+        ledger['cycle_cost_pct'] += delta * 100.0
+        return
+
+    sold = old - new
+    rem_total = sum(float(l['remaining_pct']) for l in ledger['lots']) / 100.0
+    if rem_total <= 1e-12:
+        return
+    frac_sold = min(1.0, sold / rem_total)
+    realized_usd = 0.0
+    kept: list[dict[str, Any]] = []
+    for lot in ledger['lots']:
+        rem = float(lot['remaining_pct']) / 100.0
+        take = rem * frac_sold
+        if lot.get('price'):
+            realized_usd += take * (px / float(lot['price']) - 1.0) * 100.0
+        lot_rem = rem - take
+        lot['remaining_pct'] = round(lot_rem * 100.0, 2)
+        if lot_rem > 1e-9:
+            kept.append(lot)
+    ledger['lots'] = kept
+    ledger['realized_usd_per_100'] += realized_usd
+    ledger['cycle_realized_usd_per_100'] += realized_usd
+    if new <= 1e-9:
+        cost_pct = ledger['cycle_cost_pct']
+        pnl_usd = ledger['cycle_realized_usd_per_100']
+        ledger['last_closed_trade'] = {
+            'entry_date': ledger['cycle_start_date'],
+            'exit_date': date_iso,
+            'exit_price': round(px, 2),
+            'pnl_usd_per_100': round(pnl_usd, 2),
+            'pnl_pct': round(pnl_usd / cost_pct * 100.0, 1) if cost_pct > 0 else None,
+        }
+        ledger['cycle_start_date'] = None
+        ledger['cycle_cost_pct'] = 0.0
+        ledger['cycle_realized_usd_per_100'] = 0.0
+
+
+def _summarize_position(ledger: dict[str, Any], alloc: float, ref_price: float | None,
+                        stop_price: float | None = None, peak_price: float | None = None) -> dict[str, Any]:
+    """Build the public strategy-position snapshot (lots, avg entry, unrealized P&L at ref_price)."""
+    lots = [l for l in ledger['lots'] if float(l.get('remaining_pct', 0)) > 0.001]
+    cost = sum(float(l['remaining_pct']) for l in lots)  # USD per $100 capital
+    qty = sum(float(l['remaining_pct']) / float(l['price']) for l in lots if l.get('price'))
+    avg_entry = (cost / qty) if qty > 0 else None
+    value = (qty * float(ref_price)) if (ref_price and qty > 0) else None
+    if cost > 0 and value is not None:
+        pnl_usd = value - cost
+        pnl_pct = (value / cost - 1.0) * 100.0
+    else:
+        pnl_usd = None
+        pnl_pct = None
+    return {
+        'allocation_pct': int(round(max(0.0, min(1.0, float(alloc))) * 100)),
+        'in_position': alloc > 1e-9,
+        'entry_date': lots[0]['date'] if lots else None,
+        'last_entry_date': lots[-1]['date'] if lots else None,
+        'avg_entry_price': round(avg_entry, 2) if avg_entry is not None else None,
+        'lots': [
+            {
+                'date': l['date'],
+                'price': l['price'],
+                'alloc_pct': l.get('alloc_pct', l['remaining_pct']),
+                'remaining_pct': l['remaining_pct'],
+                'pending': bool(l.get('pending')),
+            }
+            for l in lots
+        ],
+        'cost_usd_per_100': round(cost, 2),
+        'value_usd_per_100': round(value, 2) if value is not None else None,
+        'unrealized_pnl_pct': round(pnl_pct, 2) if pnl_pct is not None else None,
+        'unrealized_pnl_usd_per_100': round(pnl_usd, 2) if pnl_usd is not None else None,
+        'stop_price': round(float(stop_price), 2) if stop_price else None,
+        'trailing_peak_price': round(float(peak_price), 2) if peak_price else None,
+        'realized_usd_per_100': round(ledger['realized_usd_per_100'], 2),
+        'last_closed_trade': ledger['last_closed_trade'],
+    }
+
+
 def compute_causal_weekly_history(
     as_of_date: datetime.date | str | None = None,
     ohlc_path: str = DEFAULT_OHLC_PATH,
@@ -236,9 +352,18 @@ def compute_causal_weekly_history(
     sub_names = ('cb4y', 'cvdd4', 'mcap', 'puell4', 'cb_div', 'st_roc4')
     sub_hist: dict[str, list[float | None]] = {k: [] for k in sub_names}
     out: list[dict[str, Any]] = []
+    position_ledgers: dict[str, dict[str, Any]] = {k: _new_position_ledger() for k in STRATEGY_POSITION_DEFS}
+    ledger_alloc: dict[str, float] = {k: 0.0 for k in STRATEGY_POSITION_DEFS}
+    pending_alloc: dict[str, float] = {k: 0.0 for k in STRATEGY_POSITION_DEFS}
 
     for i, w in enumerate(weeks):
         wk_close = w['week_close']
+        # Execute last week's target decision at this week's Monday open (t+1 parity)
+        for _sk in STRATEGY_POSITION_DEFS:
+            if abs(pending_alloc[_sk] - ledger_alloc[_sk]) > 1e-9:
+                _ledger_apply_target(position_ledgers[_sk], ledger_alloc[_sk], pending_alloc[_sk],
+                                     w.get('open'), w['date'])
+                ledger_alloc[_sk] = pending_alloc[_sk]
         while mv_idx < len(mvrv_ranks) and mvrv_ranks[mv_idx][0] <= wk_close:
             last_mv_pct = mvrv_ranks[mv_idx][1]
             mv_idx += 1
@@ -528,6 +653,11 @@ def compute_causal_weekly_history(
                     psoft_min_v = 100.0
                     psoft_buying = True
 
+        # Target allocations decided on this closed week (executed at next week's open)
+        pending_alloc['100_100'] = 1.0 if v52_in else 0.0
+        pending_alloc['pyr_max'] = pmax_alloc
+        pending_alloc['pyr_soft'] = psoft_alloc
+
         eff_amp = cb4y_sc if cb4y_sc is not None else 50.0
         amp_dict = {
             'method': 'smart_purged_ic_v1',
@@ -591,6 +721,36 @@ def compute_causal_weekly_history(
             'pyr_soft_min_v52': round(psoft_min_v, 1) if psoft_min_v < 100.0 else None,
             'cycle_amplitude': amp_dict,
         })
+    # Pending target from the latest closed week (executes next Monday open; proxied by last close)
+    for _sk in STRATEGY_POSITION_DEFS:
+        if abs(pending_alloc[_sk] - ledger_alloc[_sk]) > 1e-9:
+            _next_open = (datetime.date.fromisoformat(out[-1]['week_close']) + datetime.timedelta(days=1)).isoformat()
+            _ledger_apply_target(position_ledgers[_sk], ledger_alloc[_sk], pending_alloc[_sk],
+                                 closes[-1], _next_open)
+            for _lot in position_ledgers[_sk]['lots']:
+                if _lot['date'] == _next_open:
+                    _lot['pending'] = True
+            ledger_alloc[_sk] = pending_alloc[_sk]
+    if out:
+        __last_row = out[-1]
+        _stop_dd_last = float(__last_row.get('v52_stop_dd') or 0.0)
+        _stops = {
+            '100_100': (__last_row.get('v52_stop_price'), v52_trade_peak),
+            'pyr_max': (pmax_peak * (1.0 - _stop_dd_last) if pmax_peak > 0 else None, pmax_peak),
+            'pyr_soft': (psoft_peak * (1.0 - _stop_dd_last) if psoft_peak > 0 else None, psoft_peak),
+        }
+        _strategies = {}
+        for _sk, _def in STRATEGY_POSITION_DEFS.items():
+            _stop_px, _peak_px = _stops[_sk]
+            _entry = _summarize_position(position_ledgers[_sk], ledger_alloc[_sk], closes[-1],
+                                         stop_price=_stop_px, peak_price=_peak_px)
+            _entry.update({'mode': _def['mode'], 'label': _def['label']})
+            _strategies[_sk] = _entry
+        out[-1]['strategy_positions'] = {
+            'as_of': out[-1]['week_close'],
+            'price_ref': round(closes[-1], 2),
+            'strategies': _strategies,
+        }
     return out
 
 
@@ -646,6 +806,7 @@ def compute_causal_d1_state(
         'pyr_soft_alloc_pct': last['pyr_soft_alloc_pct'],
         'pyr_soft_min_v52': last['pyr_soft_min_v52'],
         'cycle_amplitude': last['cycle_amplitude'],
+        'strategy_positions': last.get('strategy_positions'),
     }
 
 

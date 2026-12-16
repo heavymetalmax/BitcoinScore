@@ -23,6 +23,8 @@ def sync_public_names(payload: dict, scores: dict) -> None:
         payload['target_allocation_pct'] = scores.get('target_allocation_pct')
     if scores.get('allocation_signal') is not None:
         payload['allocation_signal'] = scores.get('allocation_signal')
+    if scores.get('strategy_positions') is not None:
+        payload['strategy_positions'] = scores.get('strategy_positions')
     if scores.get('onchain_avg') is not None:
         payload['onchain_score'] = scores['onchain_avg']
     if scores.get('tech_avg') is not None:
@@ -282,6 +284,7 @@ def run_scoring_pipeline(p, build_metric_history_fn=None):
         p['causal_valuation']     = scores.get('causal_valuation')
         p['causal_btcbri']        = scores.get('causal_btcbri')
         p['cycle_amplitude']      = scores.get('cycle_amplitude')
+        p['strategy_positions']   = scores.get('strategy_positions')
         p['entry_exit_checklist'] = scores.get('entry_exit_checklist')
         p['meta_score']           = scores.get('meta_score')
         p['signal_agreement']     = scores.get('signal_agreement')

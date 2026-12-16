@@ -30690,5 +30690,114 @@
     "last_action_price": 60855.47,
     "trailing_trigger_score": null,
     "peak_score_in_run": 0
+  },
+  "strategy_positions": {
+    "as_of": "2026-12-13",
+    "price_ref": 47570.5,
+    "strategies": {
+      "pyr_max": {
+        "allocation_pct": 50,
+        "in_position": true,
+        "entry_date": "2026-11-23",
+        "last_entry_date": "2026-12-07",
+        "avg_entry_price": 51350.16,
+        "lots": [
+          {
+            "date": "2026-11-23",
+            "price": 61170.1,
+            "alloc_pct": 20.0,
+            "remaining_pct": 20.0,
+            "pending": false
+          },
+          {
+            "date": "2026-12-07",
+            "price": 46385.8,
+            "alloc_pct": 30.0,
+            "remaining_pct": 30.0,
+            "pending": false
+          }
+        ],
+        "cost_usd_per_100": 50.0,
+        "value_usd_per_100": 46.32,
+        "unrealized_pnl_pct": -7.36,
+        "unrealized_pnl_usd_per_100": -3.68,
+        "stop_price": 42978.11,
+        "trailing_peak_price": 61170.1,
+        "realized_usd_per_100": 1056.31,
+        "last_closed_trade": {
+          "entry_date": "2022-06-20",
+          "exit_date": "2025-07-14",
+          "exit_price": 119102.2,
+          "pnl_usd_per_100": 600.42,
+          "pnl_pct": 600.4
+        },
+        "mode": "Pyramid_Max",
+        "label": "20/30/50 · Піраміда"
+      },
+      "pyr_soft": {
+        "allocation_pct": 50,
+        "in_position": true,
+        "entry_date": "2026-12-07",
+        "last_entry_date": "2026-12-07",
+        "avg_entry_price": 46385.8,
+        "lots": [
+          {
+            "date": "2026-12-07",
+            "price": 46385.8,
+            "alloc_pct": 50.0,
+            "remaining_pct": 50.0,
+            "pending": false
+          }
+        ],
+        "cost_usd_per_100": 50.0,
+        "value_usd_per_100": 51.28,
+        "unrealized_pnl_pct": 2.55,
+        "unrealized_pnl_usd_per_100": 1.28,
+        "stop_price": 33423.03,
+        "trailing_peak_price": 47570.5,
+        "realized_usd_per_100": 816.09,
+        "last_closed_trade": {
+          "entry_date": "2022-06-20",
+          "exit_date": "2025-11-17",
+          "exit_price": 94190.1,
+          "pnl_usd_per_100": 332.64,
+          "pnl_pct": 332.6
+        },
+        "mode": "Staged_50_50",
+        "label": "50/50 · Поетапний"
+      },
+      "100_100": {
+        "allocation_pct": 100,
+        "in_position": true,
+        "entry_date": "2026-12-07",
+        "last_entry_date": "2026-12-07",
+        "avg_entry_price": 46385.8,
+        "lots": [
+          {
+            "date": "2026-12-07",
+            "price": 46385.8,
+            "alloc_pct": 100.0,
+            "remaining_pct": 100.0,
+            "pending": false
+          }
+        ],
+        "cost_usd_per_100": 100.0,
+        "value_usd_per_100": 102.55,
+        "unrealized_pnl_pct": 2.55,
+        "unrealized_pnl_usd_per_100": 2.55,
+        "stop_price": 33421.2,
+        "trailing_peak_price": 47570.5,
+        "realized_usd_per_100": 933.8,
+        "last_closed_trade": {
+          "entry_date": "2022-06-20",
+          "exit_date": "2025-07-14",
+          "exit_price": 119102.2,
+          "pnl_usd_per_100": 479.37,
+          "pnl_pct": 479.4
+        },
+        "mode": "V52_Index_Threshold",
+        "label": "100/100 · Один ордер"
+      }
+    }
   }
 }

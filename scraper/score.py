@@ -994,6 +994,7 @@ def compute_score(
         'causal_btcbri':      _causal_btcbri,
         'v52_components':     _v52_components,
         'cycle_amplitude':    _cycle_amplitude,
+        'strategy_positions': _d1_state.get('strategy_positions') if _d1_state.get('available') else None,
         'entry_exit_checklist': _checklist,
         'market_regime':      market_regime,
         'target_allocation_pct': allocation_signal['target_allocation_pct'],

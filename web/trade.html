@@ -282,6 +282,35 @@
     .ai-box ul { padding-left: 18px; margin: 6px 0; }
     .ai-box p { margin-bottom: 10px; }
 
+    /* Strategy positions: entry memory + live P&L */
+    .pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .pos-card {
+      background: var(--surface2); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 14px 15px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .pos-card.active { box-shadow: 0 0 0 1px var(--border) inset; }
+    .pos-card.active.active-ma { border-color: var(--green); }
+    .pos-card.active.active-soft { border-color: var(--amber); }
+    .pos-card.active.active-100 { border-color: var(--blue); }
+    .pos-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+    .pos-pnl { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .pnl-pos { color: var(--green); }
+    .pnl-neg { color: var(--red); }
+    .pos-pnl-sub { font-size: 11.5px; color: var(--muted); }
+    .pos-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+      padding: 9px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .pos-meta > div { display: flex; flex-direction: column; gap: 1px; }
+    .pos-meta span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .pos-meta b { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .pos-lots { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .lot-row { display: grid; grid-template-columns: auto 1fr auto; gap: 5px; align-items: center; color: var(--muted); }
+    .lot-row > span { white-space: nowrap; }
+    .lot-row > span:nth-child(2) { text-align: right; }
+    .lot-row .lot-px { display: inline-flex; gap: 5px; justify-content: flex-end; }
+    .lot-row strong { color: var(--text); }
+
     .toast {
       position: fixed; bottom: 20px; right: 20px; z-index: 90;
       padding: 10px 16px; border-radius: 10px; background: var(--text); color: var(--bg);
@@ -289,7 +318,7 @@
     }
 
     @media (max-width: 760px) {
-      .mode-switch, .kpi-grid, .sleeve-grid, .calc-inputs, .calc-cards, .rules-strip, .check-grid {
+      .mode-switch, .kpi-grid, .sleeve-grid, .calc-inputs, .calc-cards, .rules-strip, .check-grid, .pos-grid {
         grid-template-columns: 1fr;
       }
       .big-status { font-size: 26px; }
@@ -344,6 +373,15 @@
         </div>
         <div class="mode-desc">Вхід 100% ≤20, вихід 100% ≥80 + стоп.<br/>2021–26: <strong>5.74×</strong> · DD <strong>−38.6%</strong> · WR <strong>100%</strong></div>
       </button>
+    </section>
+
+    <!-- STRATEGY POSITIONS: ENTRY MEMORY + LIVE P&L -->
+    <section class="step-card" id="positions-card">
+      <div class="step-hdr">
+        <div class="step-label"><span class="step-num">₿</span> Позиції стратегій · де зайшли і поточний P&amp;L</div>
+        <span class="pill" id="pos-updated">—</span>
+      </div>
+      <div class="pos-grid" id="pos-grid"></div>
     </section>
 
     <!-- STEP 1: WHERE WE ARE NOW -->
@@ -520,6 +558,14 @@
     const $ = id => document.getElementById(id);
     const fmtUSD = n => (n == null || Number.isNaN(n)) ? '—' : '$' + Math.round(n).toLocaleString('en-US');
     const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const fmtDate = iso => {
+      if (!iso) return '—';
+      const p = String(iso).slice(0, 10).split('-');
+      return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : String(iso);
+    };
+    const fmtSigned = (v, d = 1, suffix = '%') => (v == null || Number.isNaN(v)) ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}${suffix}`;
+    const fmtMoneySigned = v => (v == null || Number.isNaN(v)) ? '—' : `${v >= 0 ? '+' : '−'}${fmtUSD(Math.abs(v))}`;
+    const pnlCls = v => (v == null || Number.isNaN(v)) ? '' : (v >= 0 ? 'pnl-pos' : 'pnl-neg');
 
     function toast(msg) {
       const el = $('toast');
@@ -561,7 +607,7 @@
     const savedFee = localStorage.getItem('btcbri_trade_fee');
     if (savedCap) $('in-cap').value = savedCap;
     if (savedFee) $('in-fee').value = savedFee;
-    $('in-cap').addEventListener('input', () => { localStorage.setItem('btcbri_trade_cap', $('in-cap').value); renderStep3(); });
+    $('in-cap').addEventListener('input', () => { localStorage.setItem('btcbri_trade_cap', $('in-cap').value); renderStep3(); if (DATA) renderPositions(getState()); });
     $('in-fee').addEventListener('change', () => { localStorage.setItem('btcbri_trade_fee', $('in-fee').value); renderStep3(); });
 
     // Mode switcher
@@ -633,6 +679,77 @@
       if (ACTIVE_MODE === 'pyr_max') return s.pctMax;
       if (ACTIVE_MODE === 'pyr_soft') return s.pctSoft;
       return s.pct100;
+    }
+
+    // Per-strategy entry memory + live unrealized P&L
+    function renderPositions(s) {
+      const box = $('pos-grid');
+      if (!box) return;
+      const P = DATA && DATA.strategy_positions;
+      const strat = P && P.strategies;
+      const cap = Math.max(100, parseFloat($('in-cap').value) || 10000);
+      const spot = s.spot;
+      const order = ['pyr_max', 'pyr_soft', '100_100'];
+      const names = { pyr_max: '20/30/50 · Піраміда', pyr_soft: '50/50 · Поетапний', '100_100': '100/100 · Один ордер' };
+      const cardCls = { pyr_max: 'active-ma', pyr_soft: 'active-soft', '100_100': 'active-100' };
+      const pillCls = { pyr_max: 'green', pyr_soft: 'amber', '100_100': 'blue' };
+      $('pos-updated').textContent = (P && P.as_of) ? `Тиждень: ${P.as_of} · live ${fmtUSD(spot)}` : '—';
+      if (!strat) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:13px;">Дані позицій стратегій ще не розраховані.</div>';
+        return;
+      }
+      box.innerHTML = order.map(key => {
+        const st = strat[key] || {};
+        const lots = (st.lots || []).filter(l => (Number(l.remaining_pct) || 0) > 0.001);
+        let cost = 0, value = 0;
+        const lotRows = lots.map(l => {
+          const px = Number(l.price) || 0;
+          const rp = Number(l.remaining_pct) || 0;
+          const lotPnl = (px > 0 && spot) ? (spot / px - 1) * 100 : null;
+          cost += rp;
+          value += (px > 0 && spot) ? rp * spot / px : rp;
+          const allocTxt = (l.alloc_pct != null && Math.abs(Number(l.alloc_pct) - rp) > 0.01)
+            ? ` <span style="opacity:.7">(вхід ${Number(l.alloc_pct).toFixed(0)}%)</span>` : '';
+          return `<div class="lot-row">
+            <span>${fmtDate(l.date)}${l.pending ? ' ⏳' : ''}</span>
+            <span><strong>${rp.toFixed(0)}%</strong>${allocTxt}</span>
+            <span class="lot-px"><span>@ ${fmtUSD(px)}</span><span class="${pnlCls(lotPnl)}">${fmtSigned(lotPnl, 1, '%')}</span></span>
+          </div>`;
+        }).join('');
+
+        const hasPos = cost > 0 && spot;
+        const pnlPct = hasPos ? (value / cost - 1) * 100 : null;
+        const pnlUsd = hasPos ? (value - cost) / 100 * cap : null;
+        const posValue = hasPos ? value / 100 * cap : null;
+        const invested = hasPos ? cost / 100 * cap : null;
+
+        let pillTxt, pillC, pnlBlock;
+        if (hasPos) {
+          const alloc = st.allocation_pct != null ? st.allocation_pct : Math.round(cost);
+          pillTxt = `${alloc}% BTC`;
+          pillC = pillCls[key];
+          pnlBlock = `<div class="pos-pnl ${pnlCls(pnlPct)}">${fmtSigned(pnlPct, 1, '%')}</div>
+            <div class="pos-pnl-sub">${fmtMoneySigned(pnlUsd)} на ${fmtUSD(cap)} · зараз ${fmtUSD(posValue)} з ${fmtUSD(invested)}</div>`;
+        } else {
+          pillTxt = '100% кеш';
+          pillC = 'amber';
+          const lt = st.last_closed_trade;
+          pnlBlock = `<div class="pos-pnl" style="color:var(--muted);">—</div>
+            <div class="pos-pnl-sub">${lt ? `Останнє закриття ${fmtDate(lt.exit_date)} @ ${fmtUSD(lt.exit_price)} · <span class="${pnlCls(lt.pnl_pct)}">${fmtSigned(lt.pnl_pct, 1, '%')}</span>` : 'Поза ринком · чекаємо сигнал'}</div>`;
+        }
+        const isActive = key === ACTIVE_MODE;
+        return `<div class="pos-card${isActive ? ' active ' + cardCls[key] : ''}">
+          <div class="pos-head"><span>${names[key]}</span><span class="pill ${pillC}">${pillTxt}</span></div>
+          ${pnlBlock}
+          <div class="pos-meta">
+            <div><span>Сер. ціна входу</span><b>${fmtUSD(st.avg_entry_price)}</b></div>
+            <div><span>Перший вхід</span><b>${fmtDate(st.entry_date)}</b></div>
+            <div><span>Стоп</span><b>${fmtUSD(st.stop_price)}</b></div>
+            <div><span>Останній вхід</span><b>${fmtDate(st.last_entry_date)}</b></div>
+          </div>
+          ${lots.length ? `<div class="pos-lots">${lotRows}</div>` : ''}
+        </div>`;
+      }).join('');
     }
 
     function renderStep1(s) {
@@ -999,6 +1116,7 @@
           single_100_100_target_pct: s.pct100,
           adaptive_trailing_stop_pct: s.stopDdPct,
         },
+        strategy_positions: DATA.strategy_positions || null,
       };
       const promptTxt =
 `Ти — кількісний аналітик BTC (архітектура Alpha v5.2, 0% lookahead). Проаналізуй поточний знімок ринку:
@@ -1029,6 +1147,7 @@ ${JSON.stringify(pack, null, 2)}
       renderStep1(s);
       renderStep2(s);
       renderStep3();
+      renderPositions(s);
       renderBacktestTable();
       renderMetricsTab();
       renderAI();
@@ -1067,6 +1186,7 @@ ${JSON.stringify(pack, null, 2)}
             renderStep1(getState());
             renderStep2(getState());
             renderStep3();
+            renderPositions(getState());
           }
         }).catch(() => {});
       poll();
