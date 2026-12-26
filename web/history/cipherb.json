@@ -5550,5 +5550,47 @@
         }
       }
     }
+  },
+  {
+    "timestamp": "2026-12-26T09:01:41Z",
+    "btc_price": 49141.79,
+    "cipherb": {
+      "timestamp": 1797465600,
+      "close": 47004.6,
+      "wt1": -58.83625807559544,
+      "wt2": -53.933093426825224,
+      "mfi": -18.46308034192493,
+      "weekly_score": 3.976607693164233,
+      "bearish_divergence": false,
+      "bullish_divergence": false,
+      "fast_bearish_div": false,
+      "fast_bullish_div": false,
+      "double_bearish_div": false,
+      "double_bullish_div": false,
+      "daily_score": 55.179925684925614,
+      "daily_bearish_div": false,
+      "daily_bullish_div": false,
+      "daily_fast_bearish_div": false,
+      "daily_fast_bullish_div": false,
+      "daily_double_bearish_div": false,
+      "daily_double_bullish_div": false,
+      "weekly_pool": {
+        "wt_spread": -4.9,
+        "small_green_now": false,
+        "small_red_now": false,
+        "last_small_green_ts": 1783555200,
+        "last_small_red_ts": 1791417600,
+        "pair3": {
+          "state": "ACCUMULATE_CASH_POOL",
+          "last_signal": "small_red_dot",
+          "last_signal_ts": 1791417600
+        },
+        "pair4": {
+          "state": "HOLD_BTC",
+          "last_signal": "small_green_dot",
+          "last_signal_ts": 1744848000
+        }
+      }
+    }
   }
 ]
